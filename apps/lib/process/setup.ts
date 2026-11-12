@@ -2,15 +2,13 @@ import * as childProcess from 'child_process';
 import * as fs from 'fs';
 
 export const nextJsExport = () => {
-  [`${process.cwd()}/pages/.next`, `${process.cwd()}/pages/out`].forEach(
-    (dir) => {
-      if (fs.existsSync(dir)) {
-        fs.rmSync(dir, {
-          recursive: true,
-        });
-      }
-    },
-  );
+  [`${process.cwd()}/pages/.next`, `${process.cwd()}/pages/out`].forEach((dir) => {
+    if (fs.existsSync(dir)) {
+      fs.rmSync(dir, {
+        recursive: true,
+      });
+    }
+  });
 
   ['pnpm build'].forEach((cmd) => {
     childProcess.execSync(cmd, {

@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "plugins": [
+    "import",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "react-hooks",
+    "nextjs",
+    "jsx-a11y",
+    "promise"
+  ],
+  "ignorePatterns": [
+    "*.d.ts",
+    "*.{js,jsx}",
+    "src/tsconfig.json",
+    "*.css",
+    "node_modules/**/*",
+    ".next",
+    "out"
+  ],
+  "rules": {
+    "react/display-name": "off",
+    "@next/next/no-duplicate-head": "off",
+    "@next/next/no-page-custom-font": "off",
+    "import/namespace": "off",
+    "import/no-named-as-default": "off",
+    "import/no-named-as-default-member": "off"
+  }
+}

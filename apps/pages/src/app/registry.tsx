@@ -1,14 +1,10 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
 import { useServerInsertedHTML } from 'next/navigation';
+import { ReactNode, useState } from 'react';
 import { StyleRegistry, createStyleRegistry } from 'styled-jsx';
 
-export default function StyledJsxRegistry({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function StyledJsxRegistry({ children }: { children: ReactNode }) {
   // Only create stylesheet once with lazy initial state
   // x-ref: https://reactjs.org/docs/hooks-reference.html#lazy-initial-state
   const [jsxStyleRegistry] = useState(() => createStyleRegistry());

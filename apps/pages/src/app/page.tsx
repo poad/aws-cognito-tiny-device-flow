@@ -1,6 +1,6 @@
 'use client';
-import { JSX } from 'react';
 import Head from 'next/head';
+import { JSX } from 'react';
 
 export default function Home(): JSX.Element {
   return (
@@ -17,10 +17,7 @@ export default function Home(): JSX.Element {
             method="POST"
           >
             <div className="mb-4">
-              <label
-                className="block text-gray-700 text-sm font-bold mb-2"
-                htmlFor="user_code"
-              >
+              <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="user_code">
                 Input code
               </label>
               <input

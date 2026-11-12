@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "plugins": ["import", "typescript", "unicorn", "oxc"],
+  "ignorePatterns": [
+    "**/*.d.ts",
+    "**/*.{js,jsx}",
+    "tsconfig.json",
+    "stories",
+    "**/*.css",
+    "node_modules/**/*",
+    "./.next/*",
+    "out",
+    ".storybook",
+    "pages"
+  ],
+  "rules": {
+    "import/namespace": "off",
+    "import/no-named-as-default": "off",
+    "import/no-named-as-default-member": "off"
+  }
+}

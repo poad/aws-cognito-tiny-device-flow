@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "tabWidth": 2,
+  "useTabs": false,
+  "singleQuote": true,
+  "arrowParens": "always",
+  "trailingComma": "es5",
+  "sortImports": {
+    "groups": ["builtin", ["sibling", "parent"], "index", "type"],
+    "partitionByNewline": true,
+    "newlinesBetween": false
+  },
+  "ignorePatterns": [
+    "*.d.ts",
+    "*.{js,jsx}",
+    "src/tsconfig.json",
+    "*.css",
+    "node_modules/**/*",
+    ".next",
+    "out"
+  ]
+}

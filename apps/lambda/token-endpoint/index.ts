@@ -1,7 +1,7 @@
 import { URLSearchParams } from 'url';
 import { ErrorResponse } from '../types/index.js';
-import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { DynamoDB, QueryCommandInput } from '@aws-sdk/client-dynamodb';
+import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 
 interface DeviceAccessTokenResponse {
   id_token: string;
@@ -11,31 +11,27 @@ interface DeviceAccessTokenResponse {
 }
 
 export const handler = async (
-  event: APIGatewayProxyEventV2,
-): Promise<
-  APIGatewayProxyResultV2<DeviceAccessTokenResponse | ErrorResponse>
-> => {
+  event: APIGatewayProxyEventV2
+): Promise<APIGatewayProxyResultV2<DeviceAccessTokenResponse | ErrorResponse>> => {
   // console.log(JSON.stringify(event));
 
   const body =
     event.body !== undefined
       ? (Array.from(
-        new URLSearchParams(
-          event.isBase64Encoded
-            ? Buffer.from(event.body, 'base64').toString()
-            : event.body,
-        ),
-      )
-        .map((entry) => {
-          const entity: Record<string, string> = {};
-          entity[entry[0]] = entry[1];
-          return entity;
+          new URLSearchParams(
+            event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body
+          )
+        )
+          .map((entry) => {
+            const entity: Record<string, string> = {};
+            entity[entry[0]] = entry[1];
+            return entity;
+          })
+          .reduce((cur, acc) => Object.assign(acc, cur)) as {
+          grant_type?: string;
+          device_code?: string;
+          client_id?: string;
         })
-        .reduce((cur, acc) => Object.assign(acc, cur)) as {
-        grant_type?: string;
-        device_code?: string;
-        client_id?: string;
-      })
       : undefined;
 
   const { grant_type, device_code, client_id } = body || {};
@@ -49,8 +45,7 @@ export const handler = async (
       statusCode: 400,
       body: JSON.stringify({
         error: 'invalid_request',
-        error_description:
-          'The request body must contain the following parameter: \'client_id\'.',
+        error_description: "The request body must contain the following parameter: 'client_id'.",
       } as ErrorResponse),
     };
   }
@@ -117,10 +112,7 @@ export const handler = async (
       id_token: item.id_token.S ?? '',
       access_token: item.access_token.S ?? '',
       token_type: item.token_type.S ?? '',
-      expires_in:
-        item.token_expire.N !== undefined
-          ? Number(item.token_expire.N)
-          : undefined,
+      expires_in: item.token_expire.N !== undefined ? Number(item.token_expire.N) : undefined,
     } as DeviceAccessTokenResponse;
   } catch (err) {
     console.error(err);

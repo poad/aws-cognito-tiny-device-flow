@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { TinyDeviceFlowStack } from '../lib/tiny-device-flow-stack.js';
 import { nextJsExport } from '../lib/process/setup.js';
+import { TinyDeviceFlowStack } from '../lib/tiny-device-flow-stack.js';
 import * as cdk from 'aws-cdk-lib';
 
 nextJsExport();

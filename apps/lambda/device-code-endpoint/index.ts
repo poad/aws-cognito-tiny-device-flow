@@ -1,11 +1,11 @@
 import crypto from 'crypto';
 import { URLSearchParams } from 'url';
 import { ErrorResponse, DeviceCodeTable } from '../types/index.js';
+import { DynamoDB, PutItemInput } from '@aws-sdk/client-dynamodb';
+import { marshall } from '@aws-sdk/util-dynamodb';
 import { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import randomBytes from 'randombytes';
 import { v4 as uuidv4 } from 'uuid';
-import { DynamoDB, PutItemInput } from '@aws-sdk/client-dynamodb';
-import { marshall } from '@aws-sdk/util-dynamodb';
 
 interface DeviceAuthorizationResponse {
   device_code: string;
@@ -18,38 +18,33 @@ interface DeviceAuthorizationResponse {
 }
 
 export const handler = async (
-  event: APIGatewayProxyEventV2,
-): Promise<
-  APIGatewayProxyResultV2<DeviceAuthorizationResponse | ErrorResponse>
-> => {
+  event: APIGatewayProxyEventV2
+): Promise<APIGatewayProxyResultV2<DeviceAuthorizationResponse | ErrorResponse>> => {
   // console.log(JSON.stringify(event));
 
   const body =
     event.body !== undefined
       ? (Array.from(
-        new URLSearchParams(
-          event.isBase64Encoded
-            ? Buffer.from(event.body, 'base64').toString()
-            : event.body,
-        ),
-      )
-        .map((entry) => {
-          const entity: Record<string, string> = {};
-          entity[entry[0]] = entry[1];
-          return entity;
+          new URLSearchParams(
+            event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body
+          )
+        )
+          .map((entry) => {
+            const entity: Record<string, string> = {};
+            entity[entry[0]] = entry[1];
+            return entity;
+          })
+          .reduce((cur, acc) => Object.assign(acc, cur)) as {
+          client_id?: string;
+          scope?: string;
         })
-        .reduce((cur, acc) => Object.assign(acc, cur)) as {
-        client_id?: string;
-        scope?: string;
-      })
       : undefined;
   if (body === undefined || body.client_id === undefined) {
     return {
       statusCode: 400,
       body: JSON.stringify({
         error: 'invalid_request',
-        error_description:
-          'The request body must contain the following parameter: \'client_id\'.',
+        error_description: "The request body must contain the following parameter: 'client_id'.",
       } as ErrorResponse),
     };
   }

@@ -1,14 +1,14 @@
 import assert from 'node:assert';
+import * as cdk from 'aws-cdk-lib';
+import * as apigatewayv2 from 'aws-cdk-lib/aws-apigatewayv2';
+import * as integrations from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as nodejsLambda from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
-import * as cdk from 'aws-cdk-lib';
-import * as apigatewayv2 from 'aws-cdk-lib/aws-apigatewayv2';
-import * as integrations from 'aws-cdk-lib/aws-apigatewayv2-integrations';
-import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import { Construct } from 'constructs';
 
@@ -30,11 +30,7 @@ export interface TinyDeviceFlowStackStackProps extends cdk.StackProps {
 }
 
 export class TinyDeviceFlowStack extends cdk.Stack {
-  constructor(
-    scope: Construct,
-    id: string,
-    props: TinyDeviceFlowStackStackProps,
-  ) {
+  constructor(scope: Construct, id: string, props: TinyDeviceFlowStackStackProps) {
     super(scope, id, props);
 
     const api = new apigatewayv2.HttpApi(this, 'HttpApi', {
@@ -87,10 +83,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
         custom: true,
       },
       oAuth: {
-        callbackUrls: [
-          `${api.url}oauth/process/index.html`,
-          `${api.url}oauth/complete`,
-        ],
+        callbackUrls: [`${api.url}oauth/process/index.html`, `${api.url}oauth/complete`],
         // logoutUrls,
         flows: {
           authorizationCodeGrant: true,
@@ -118,90 +111,78 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       identityPoolName: `${props.environment} users`,
     });
 
-    const userUnauthenticatedRole = new iam.Role(
-      this,
-      'UserCognitoDefaultUnauthenticatedRole',
-      {
-        roleName: `${props.name}-unauth-role`,
-        assumedBy: new iam.FederatedPrincipal(
-          'cognito-identity.amazonaws.com',
-          {
-            StringEquals: {
-              'cognito-identity.amazonaws.com:aud': userPoolIdentityPool.ref,
-            },
-            'ForAnyValue:StringLike': {
-              'cognito-identity.amazonaws.com:amr': 'unauthenticated',
-            },
+    const userUnauthenticatedRole = new iam.Role(this, 'UserCognitoDefaultUnauthenticatedRole', {
+      roleName: `${props.name}-unauth-role`,
+      assumedBy: new iam.FederatedPrincipal(
+        'cognito-identity.amazonaws.com',
+        {
+          StringEquals: {
+            'cognito-identity.amazonaws.com:aud': userPoolIdentityPool.ref,
           },
-          'sts:AssumeRoleWithWebIdentity',
-        ),
-        inlinePolicies: {
-          'allow-assume-role': new iam.PolicyDocument({
-            statements: [
-              new iam.PolicyStatement({
-                effect: iam.Effect.ALLOW,
-                actions: [
-                  'cognito-identity:*',
-                  'cognito-idp:*',
-                  'sts:GetFederationToken',
-                  'sts:AssumeRoleWithWebIdentity',
-                ],
-                resources: ['*'],
-              }),
-            ],
-          }),
-        },
-      },
-    );
-
-    const userAuthenticatedRole = new iam.Role(
-      this,
-      'UserCognitoDefaultAuthenticatedRole',
-      {
-        roleName: `${props.name}-auth-role`,
-        assumedBy: new iam.FederatedPrincipal(
-          'cognito-identity.amazonaws.com',
-          {
-            StringEquals: {
-              'cognito-identity.amazonaws.com:aud': userPoolIdentityPool.ref,
-            },
-            'ForAnyValue:StringLike': {
-              'cognito-identity.amazonaws.com:amr': 'authenticated',
-            },
+          'ForAnyValue:StringLike': {
+            'cognito-identity.amazonaws.com:amr': 'unauthenticated',
           },
-          'sts:AssumeRoleWithWebIdentity',
-        ),
-        maxSessionDuration: cdk.Duration.hours(12),
-        inlinePolicies: {
-          'allow-assume-role': new iam.PolicyDocument({
-            statements: [
-              new iam.PolicyStatement({
-                effect: iam.Effect.ALLOW,
-                actions: [
-                  'cognito-identity:*',
-                  'cognito-idp:*',
-                  'sts:GetFederationToken',
-                  'sts:AssumeRoleWithWebIdentity',
-                ],
-                resources: ['*'],
-              }),
-            ],
-          }),
         },
+        'sts:AssumeRoleWithWebIdentity'
+      ),
+      inlinePolicies: {
+        'allow-assume-role': new iam.PolicyDocument({
+          statements: [
+            new iam.PolicyStatement({
+              effect: iam.Effect.ALLOW,
+              actions: [
+                'cognito-identity:*',
+                'cognito-idp:*',
+                'sts:GetFederationToken',
+                'sts:AssumeRoleWithWebIdentity',
+              ],
+              resources: ['*'],
+            }),
+          ],
+        }),
       },
-    );
+    });
 
-    new cognito.CfnIdentityPoolRoleAttachment(
-      this,
-      'UsersIdPoolRoleAttachment',
-      {
-        identityPoolId: userPoolIdentityPool.ref,
-        roles: {
-          authenticated: userAuthenticatedRole.roleArn,
-          unauthenticated: userUnauthenticatedRole.roleArn,
+    const userAuthenticatedRole = new iam.Role(this, 'UserCognitoDefaultAuthenticatedRole', {
+      roleName: `${props.name}-auth-role`,
+      assumedBy: new iam.FederatedPrincipal(
+        'cognito-identity.amazonaws.com',
+        {
+          StringEquals: {
+            'cognito-identity.amazonaws.com:aud': userPoolIdentityPool.ref,
+          },
+          'ForAnyValue:StringLike': {
+            'cognito-identity.amazonaws.com:amr': 'authenticated',
+          },
         },
+        'sts:AssumeRoleWithWebIdentity'
+      ),
+      maxSessionDuration: cdk.Duration.hours(12),
+      inlinePolicies: {
+        'allow-assume-role': new iam.PolicyDocument({
+          statements: [
+            new iam.PolicyStatement({
+              effect: iam.Effect.ALLOW,
+              actions: [
+                'cognito-identity:*',
+                'cognito-idp:*',
+                'sts:GetFederationToken',
+                'sts:AssumeRoleWithWebIdentity',
+              ],
+              resources: ['*'],
+            }),
+          ],
+        }),
       },
-    );
+    });
+
+    new cognito.CfnIdentityPoolRoleAttachment(this, 'UsersIdPoolRoleAttachment', {
+      identityPoolId: userPoolIdentityPool.ref,
+      roles: {
+        authenticated: userAuthenticatedRole.roleArn,
+        unauthenticated: userUnauthenticatedRole.roleArn,
+      },
+    });
 
     const deviceCodeTable = new dynamodb.Table(this, 'DeveiceCodeTable', {
       tableName: `${props.name}-device-code`,
@@ -279,11 +260,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
               statements: [
                 new iam.PolicyStatement({
                   effect: iam.Effect.ALLOW,
-                  actions: [
-                    'logs:CreateLogGroup',
-                    'logs:CreateLogStream',
-                    'logs:PutLogEvents',
-                  ],
+                  actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
                   resources: [
                     `arn:aws:logs:${props.region}:${this.account}:log-group:${resourceEndpointFnLogName}`,
                     `arn:aws:logs:${props.region}:${this.account}:log-group:${resourceEndpointFnLogName}:*`,
@@ -313,16 +290,13 @@ export class TinyDeviceFlowStack extends cdk.Stack {
                 new iam.PolicyStatement({
                   effect: iam.Effect.ALLOW,
                   actions: ['s3:Get*'],
-                  resources: [
-                    `${s3bucket.bucketArn}`,
-                    `${s3bucket.bucketArn}/*`,
-                  ],
+                  resources: [`${s3bucket.bucketArn}`, `${s3bucket.bucketArn}/*`],
                 }),
               ],
             }),
           },
         }),
-      },
+      }
     );
 
     const deviceCodeEndpointFnName = `${props.name}-device-code-endpoint`;
@@ -367,11 +341,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
               statements: [
                 new iam.PolicyStatement({
                   effect: iam.Effect.ALLOW,
-                  actions: [
-                    'logs:CreateLogGroup',
-                    'logs:CreateLogStream',
-                    'logs:PutLogEvents',
-                  ],
+                  actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
                   resources: [
                     `arn:aws:logs:${props.region}:${this.account}:log-group:${deviceCodeEndpointFnLogName}`,
                     `arn:aws:logs:${props.region}:${this.account}:log-group:${deviceCodeEndpointFnLogName}:*`,
@@ -381,7 +351,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
             }),
           },
         }),
-      },
+      }
     );
 
     const tokenEndpointFnName = `${props.name}-token-endpoint`;
@@ -392,54 +362,46 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       retention: logs.RetentionDays.ONE_DAY,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
-    const tokenEndpointFn = new nodejsLambda.NodejsFunction(
-      this,
-      'TokenEndpointLambdaFunction',
-      {
-        runtime: lambda.Runtime.NODEJS_24_X,
-        architecture: lambda.Architecture.ARM_64,
-        entry: 'lambda/token-endpoint/index.ts',
-        functionName: tokenEndpointFnName,
-        retryAttempts: 0,
-        environment: {
-          REGION: props.region,
-          TABLE_NAME: deviceCodeTable.tableName,
-          CLIENT_ID: appClient.userPoolClientId,
-        },
-        bundling: {
-          minify: true,
-          sourceMap: true,
-          target: 'es2022',
-          externalModules: ['node'],
-          buildArgs: {
-            '--bundle': '',
-            '--platform': 'node',
-            '--format': 'cjs',
-          },
-        },
-        role: new iam.Role(this, 'TokenEndpointLambdaExecutionRole', {
-          assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
-          inlinePolicies: {
-            'logs-policy': new iam.PolicyDocument({
-              statements: [
-                new iam.PolicyStatement({
-                  effect: iam.Effect.ALLOW,
-                  actions: [
-                    'logs:CreateLogGroup',
-                    'logs:CreateLogStream',
-                    'logs:PutLogEvents',
-                  ],
-                  resources: [
-                    `arn:aws:logs:${props.region}:${this.account}:log-group:${tokenEndpointFnLogName}`,
-                    `arn:aws:logs:${props.region}:${this.account}:log-group:${tokenEndpointFnLogName}:*`,
-                  ],
-                }),
-              ],
-            }),
-          },
-        }),
+    const tokenEndpointFn = new nodejsLambda.NodejsFunction(this, 'TokenEndpointLambdaFunction', {
+      runtime: lambda.Runtime.NODEJS_24_X,
+      architecture: lambda.Architecture.ARM_64,
+      entry: 'lambda/token-endpoint/index.ts',
+      functionName: tokenEndpointFnName,
+      retryAttempts: 0,
+      environment: {
+        REGION: props.region,
+        TABLE_NAME: deviceCodeTable.tableName,
+        CLIENT_ID: appClient.userPoolClientId,
       },
-    );
+      bundling: {
+        minify: true,
+        sourceMap: true,
+        target: 'es2022',
+        externalModules: ['node'],
+        buildArgs: {
+          '--bundle': '',
+          '--platform': 'node',
+          '--format': 'cjs',
+        },
+      },
+      role: new iam.Role(this, 'TokenEndpointLambdaExecutionRole', {
+        assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+        inlinePolicies: {
+          'logs-policy': new iam.PolicyDocument({
+            statements: [
+              new iam.PolicyStatement({
+                effect: iam.Effect.ALLOW,
+                actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
+                resources: [
+                  `arn:aws:logs:${props.region}:${this.account}:log-group:${tokenEndpointFnLogName}`,
+                  `arn:aws:logs:${props.region}:${this.account}:log-group:${tokenEndpointFnLogName}:*`,
+                ],
+              }),
+            ],
+          }),
+        },
+      }),
+    });
 
     const { responseType, identityProvider, scopes } = props;
 
@@ -448,10 +410,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       .filter((scope) => scope[1])
 
       .map((scope) => scope[0]);
-    assert(
-      availableScopes.length > 0,
-      'The scopes must have at least one true entry.',
-    );
+    assert(availableScopes.length > 0, 'The scopes must have at least one true entry.');
 
     const scopeParam = Object.entries(scopes)
 
@@ -511,11 +470,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
               statements: [
                 new iam.PolicyStatement({
                   effect: iam.Effect.ALLOW,
-                  actions: [
-                    'logs:CreateLogGroup',
-                    'logs:CreateLogStream',
-                    'logs:PutLogEvents',
-                  ],
+                  actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
                   resources: [
                     `arn:aws:logs:${props.region}:${this.account}:log-group:${activateEndpointFnLogName}`,
                     `arn:aws:logs:${props.region}:${this.account}:log-group:${activateEndpointFnLogName}:*`,
@@ -545,16 +500,13 @@ export class TinyDeviceFlowStack extends cdk.Stack {
                 new iam.PolicyStatement({
                   effect: iam.Effect.ALLOW,
                   actions: ['s3:Get*'],
-                  resources: [
-                    `${s3bucket.bucketArn}`,
-                    `${s3bucket.bucketArn}/*`,
-                  ],
+                  resources: [`${s3bucket.bucketArn}`, `${s3bucket.bucketArn}/*`],
                 }),
               ],
             }),
           },
         }),
-      },
+      }
     );
 
     const activateCompleteEndpointFnName = `${props.name}-activate-complete-endpoint`;
@@ -596,111 +548,85 @@ export class TinyDeviceFlowStack extends cdk.Stack {
           PATH_PREFIX: 'web/static',
           RESPONSE_TYPE: responseType || 'code',
         },
-        role: new iam.Role(
-          this,
-          'ActivateCompleteEndpointLambdaExecutionRole',
-          {
-            assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
-            inlinePolicies: {
-              'logs-policy': new iam.PolicyDocument({
-                statements: [
-                  new iam.PolicyStatement({
-                    effect: iam.Effect.ALLOW,
-                    actions: [
-                      'logs:CreateLogGroup',
-                      'logs:CreateLogStream',
-                      'logs:PutLogEvents',
-                    ],
-                    resources: [
-                      `arn:aws:logs:${props.region}:${this.account}:log-group:${activateCompleteEndpointFnLogName}`,
-                      `arn:aws:logs:${props.region}:${this.account}:log-group:${activateCompleteEndpointFnLogName}:*`,
-                    ],
-                  }),
-                ],
-              }),
-              's3-role-policy': new iam.PolicyDocument({
-                statements: [
-                  new iam.PolicyStatement({
-                    effect: iam.Effect.ALLOW,
-                    actions: [
-                      's3:GetAccountPublicAccessBlock',
-                      's3:GetBucketAcl',
-                      's3:GetBucketLocation',
-                      's3:GetBucketPolicyStatus',
-                      's3:GetBucketPublicAccessBlock',
-                      's3:ListAllMyBuckets',
-                    ],
-                    resources: ['*'],
-                  }),
-                  new iam.PolicyStatement({
-                    effect: iam.Effect.ALLOW,
-                    actions: ['s3:ListBucket'],
-                    resources: [`${s3bucket.bucketArn}`],
-                  }),
-                  new iam.PolicyStatement({
-                    effect: iam.Effect.ALLOW,
-                    actions: ['s3:Get*'],
-                    resources: [
-                      `${s3bucket.bucketArn}`,
-                      `${s3bucket.bucketArn}/*`,
-                    ],
-                  }),
-                ],
-              }),
-            },
+        role: new iam.Role(this, 'ActivateCompleteEndpointLambdaExecutionRole', {
+          assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+          inlinePolicies: {
+            'logs-policy': new iam.PolicyDocument({
+              statements: [
+                new iam.PolicyStatement({
+                  effect: iam.Effect.ALLOW,
+                  actions: ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'],
+                  resources: [
+                    `arn:aws:logs:${props.region}:${this.account}:log-group:${activateCompleteEndpointFnLogName}`,
+                    `arn:aws:logs:${props.region}:${this.account}:log-group:${activateCompleteEndpointFnLogName}:*`,
+                  ],
+                }),
+              ],
+            }),
+            's3-role-policy': new iam.PolicyDocument({
+              statements: [
+                new iam.PolicyStatement({
+                  effect: iam.Effect.ALLOW,
+                  actions: [
+                    's3:GetAccountPublicAccessBlock',
+                    's3:GetBucketAcl',
+                    's3:GetBucketLocation',
+                    's3:GetBucketPolicyStatus',
+                    's3:GetBucketPublicAccessBlock',
+                    's3:ListAllMyBuckets',
+                  ],
+                  resources: ['*'],
+                }),
+                new iam.PolicyStatement({
+                  effect: iam.Effect.ALLOW,
+                  actions: ['s3:ListBucket'],
+                  resources: [`${s3bucket.bucketArn}`],
+                }),
+                new iam.PolicyStatement({
+                  effect: iam.Effect.ALLOW,
+                  actions: ['s3:Get*'],
+                  resources: [`${s3bucket.bucketArn}`, `${s3bucket.bucketArn}/*`],
+                }),
+              ],
+            }),
           },
-        ),
-      },
+        }),
+      }
     );
 
-    [
-      deviceCodeEndpointFn,
-      tokenEndpointFn,
-      activateEndpointFn,
-      activateCompleteEndpointFn,
-    ].forEach((fn) => deviceCodeTable.grantReadWriteData(fn));
+    [deviceCodeEndpointFn, tokenEndpointFn, activateEndpointFn, activateCompleteEndpointFn].forEach(
+      (fn) => deviceCodeTable.grantReadWriteData(fn)
+    );
 
     api.addRoutes({
       path: '/{proxy+}',
       methods: [apigatewayv2.HttpMethod.GET],
-      integration: new integrations.HttpLambdaIntegration(
-        'proxy-handler',
-        resourceEndpointFn,
-      ),
+      integration: new integrations.HttpLambdaIntegration('proxy-handler', resourceEndpointFn),
     });
 
     api.addRoutes({
       path: '/oauth/device/code',
       methods: [apigatewayv2.HttpMethod.POST],
-      integration: new integrations.HttpLambdaIntegration(
-        'code-handler',
-        deviceCodeEndpointFn,
-      ),
+      integration: new integrations.HttpLambdaIntegration('code-handler', deviceCodeEndpointFn),
     });
 
     api.addRoutes({
       path: '/oauth/token',
       methods: [apigatewayv2.HttpMethod.POST],
-      integration: new integrations.HttpLambdaIntegration(
-        'token-handler',
-        tokenEndpointFn,
-      ),
+      integration: new integrations.HttpLambdaIntegration('token-handler', tokenEndpointFn),
     });
 
     api.addRoutes({
       path: '/oauth/device/activate',
       methods: [apigatewayv2.HttpMethod.GET, apigatewayv2.HttpMethod.POST],
-      integration: new integrations.HttpLambdaIntegration(
-        'activate-handler',
-        activateEndpointFn,
-      ),
+      integration: new integrations.HttpLambdaIntegration('activate-handler', activateEndpointFn),
     });
     api.addRoutes({
       path: '/oauth/device/activate/{proxy+}',
       methods: [apigatewayv2.HttpMethod.GET, apigatewayv2.HttpMethod.POST],
       integration: new integrations.HttpLambdaIntegration(
         'activate-proxy-handler',
-        activateEndpointFn,
+        activateEndpointFn
       ),
     });
 
@@ -709,7 +635,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       methods: [apigatewayv2.HttpMethod.GET],
       integration: new integrations.HttpLambdaIntegration(
         'complete-handler',
-        activateCompleteEndpointFn,
+        activateCompleteEndpointFn
       ),
     });
     api.addRoutes({
@@ -717,7 +643,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       methods: [apigatewayv2.HttpMethod.GET],
       integration: new integrations.HttpLambdaIntegration(
         'complete-proxy-handler',
-        activateCompleteEndpointFn,
+        activateCompleteEndpointFn
       ),
     });
   }

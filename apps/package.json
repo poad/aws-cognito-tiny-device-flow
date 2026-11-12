@@ -1,44 +1,36 @@
 {
   "name": "tiny-device-flow",
   "version": "0.1.0",
-  "bin": "bin/tiny-device-flow.js",
   "license": "MIT",
+  "bin": "bin/tiny-device-flow.js",
   "type": "module",
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
     "cdk": "cdk",
-    "lint-fix": "eslint --fix",
-    "lint": "eslint"
-  },
-  "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
-    "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^5.10.0",
-    "@types/aws-lambda": "^8.10.164",
-    "@types/node": "^25.9.9",
-    "@types/randombytes": "^2.0.3",
-    "aws-cdk": "^2.1146.1",
-    "esbuild": "^0.28.2",
-    "eslint": "^10.13.0",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import-x": "^4.17.1",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "lint-fix": "oxfmt --write && oxlint --fix",
+    "lint": "oxfmt --check && oxlint"
   },
   "dependencies": {
-    "@aws-sdk/client-cognito-identity-provider": "^3.1158.0",
-    "@aws-sdk/client-dynamodb": "^3.1158.0",
-    "@aws-sdk/client-s3": "^3.1158.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1162.0",
+    "@aws-sdk/client-dynamodb": "^3.1162.0",
+    "@aws-sdk/client-s3": "^3.1162.0",
     "@aws-sdk/util-dynamodb": "^3.996.9",
     "aws-cdk-lib": "^2.275.0",
     "constructs": "^10.8.1",
     "randombytes": "^2.1.0",
     "source-map-support": "^0.5.21",
-    "uuid": "^14.0.1"
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^26.6.6",
+    "@types/randombytes": "^2.0.3",
+    "aws-cdk": "^2.1147.0",
+    "esbuild": "^0.28.2",
+    "oxfmt": "^0.76.0",
+    "oxlint": "^1.91.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }

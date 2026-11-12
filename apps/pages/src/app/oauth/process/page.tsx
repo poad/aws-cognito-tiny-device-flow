@@ -1,14 +1,13 @@
 'use client';
 
-import { JSX } from 'react';
 import { useRouter } from 'next/navigation';
+import { JSX } from 'react';
 
 export default function Process(): JSX.Element {
   const router = useRouter();
 
   const handleFragments = async () => {
-    const location =
-      typeof window !== 'undefined' ? window.location : undefined;
+    const location = typeof window !== 'undefined' ? window.location : undefined;
     const hash = location?.hash;
     if (hash !== undefined) {
       const fragment = new URLSearchParams(hash.replace(/^#?\/?/, ''));

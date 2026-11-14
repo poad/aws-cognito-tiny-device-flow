@@ -11,8 +11,8 @@
     "prebuild": "pnpm -r install"
   },
   "devDependencies": {
-    "oxfmt": "^0.76.0",
-    "oxlint": "^1.91.0"
+    "oxfmt": "^0.77.0",
+    "oxlint": "^1.92.0"
   },
   "devEngines": {
     "packageManager": {

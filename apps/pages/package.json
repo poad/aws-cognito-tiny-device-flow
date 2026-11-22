@@ -21,15 +21,15 @@
     "styled-jsx": "^5.1.7"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "16.4.5",
+    "@next/bundle-analyzer": "16.4.6",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "autoprefixer": "^10.6.2",
-    "oxfmt": "^0.77.0",
-    "oxlint": "^1.92.0",
-    "postcss": "^8.5.32",
+    "oxfmt": "^0.78.0",
+    "oxlint": "^1.93.0",
+    "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   }

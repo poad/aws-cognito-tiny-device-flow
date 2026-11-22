@@ -176,6 +176,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       },
     });
 
+    // oxlint-disable-next-line no-new
     new cognito.CfnIdentityPoolRoleAttachment(this, 'UsersIdPoolRoleAttachment', {
       identityPoolId: userPoolIdentityPool.ref,
       roles: {
@@ -214,6 +215,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
       ],
     });
 
+    // oxlint-disable-next-line no-new
     new s3deploy.BucketDeployment(this, 'DeployWebsite', {
       sources: [s3deploy.Source.asset(`${process.cwd()}/pages/out`)],
       destinationBucket: s3bucket,
@@ -223,6 +225,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
     const resourceEndpointFnName = `${props.name}-resource-endpoint`;
     const resourceEndpointFnLogName = `/aws/lambda/${resourceEndpointFnName}`;
 
+    // oxlint-disable-next-line no-new
     new logs.LogGroup(this, 'ResourceEndpointLambdaFunctionLogGroup', {
       logGroupName: resourceEndpointFnLogName,
       retention: logs.RetentionDays.ONE_DAY,
@@ -302,6 +305,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
     const deviceCodeEndpointFnName = `${props.name}-device-code-endpoint`;
     const deviceCodeEndpointFnLogName = `/aws/lambda/${deviceCodeEndpointFnName}`;
 
+    // oxlint-disable-next-line no-new
     new logs.LogGroup(this, 'DeviceCodeEndpointLambdaFunctionLogGroup', {
       logGroupName: deviceCodeEndpointFnLogName,
       retention: logs.RetentionDays.ONE_DAY,
@@ -357,6 +361,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
     const tokenEndpointFnName = `${props.name}-token-endpoint`;
     const tokenEndpointFnLogName = `/aws/lambda/${tokenEndpointFnName}`;
 
+    // oxlint-disable-next-line no-new
     new logs.LogGroup(this, 'TokenEndpointLambdaFunctionLogGroup', {
       logGroupName: tokenEndpointFnLogName,
       retention: logs.RetentionDays.ONE_DAY,
@@ -406,22 +411,19 @@ export class TinyDeviceFlowStack extends cdk.Stack {
     const { responseType, identityProvider, scopes } = props;
 
     const availableScopes = Object.entries(scopes)
-
-      .filter((scope) => scope[1])
-
-      .map((scope) => scope[0]);
+      .filter((s) => s[1])
+      .map((s) => s[0]);
     assert(availableScopes.length > 0, 'The scopes must have at least one true entry.');
 
     const scopeParam = Object.entries(scopes)
-
-      .filter((scope) => scope[1])
-
-      .map((scope) => scope[0])
+      .filter((s) => s[1])
+      .map((s) => s[0])
       .reduce((acc, cur) => `${acc}+${cur}`);
 
     const activateEndpointFnName = `${props.name}-activate-endpoint`;
     const activateEndpointFnLogName = `/aws/lambda/${activateEndpointFnName}`;
 
+    // oxlint-disable-next-line no-new
     new logs.LogGroup(this, 'ActivateEndpointLambdaFunctionLogGroup', {
       logGroupName: activateEndpointFnLogName,
       retention: logs.RetentionDays.ONE_DAY,
@@ -512,6 +514,7 @@ export class TinyDeviceFlowStack extends cdk.Stack {
     const activateCompleteEndpointFnName = `${props.name}-activate-complete-endpoint`;
     const activateCompleteEndpointFnLogName = `/aws/lambda/${activateCompleteEndpointFnName}`;
 
+    // oxlint-disable-next-line no-new
     new logs.LogGroup(this, 'ActivateCompleteEndpointLambdaFunctionLogGroup', {
       logGroupName: activateCompleteEndpointFnLogName,
       retention: logs.RetentionDays.ONE_DAY,

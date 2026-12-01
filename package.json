@@ -11,18 +11,18 @@
     "prebuild": "pnpm -r install"
   },
   "devDependencies": {
-    "oxfmt": "^0.78.0",
-    "oxlint": "^1.93.0"
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.25.1",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "^26.13.1",
+      "version": "^26.14.0",
       "onFail": "download"
     }
   },

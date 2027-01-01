@@ -12,9 +12,9 @@
     "lint": "oxfmt --check && oxlint"
   },
   "dependencies": {
-    "@aws-sdk/client-cognito-identity-provider": "^3.1192.0",
-    "@aws-sdk/client-dynamodb": "^3.1192.0",
-    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1197.0",
+    "@aws-sdk/client-dynamodb": "^3.1197.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/util-dynamodb": "^3.996.11",
     "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.1",
@@ -23,14 +23,14 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.165",
+    "@types/aws-lambda": "^8.10.166",
     "@types/node": "^26.6.12",
     "@types/randombytes": "^2.0.3",
-    "aws-cdk": "^2.1151.0",
+    "aws-cdk": "^2.1152.0",
     "esbuild": "^0.28.2",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
